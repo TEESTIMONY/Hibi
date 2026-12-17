@@ -14,7 +14,11 @@ if not DEBUG and SECRET_KEY == "development-only-change-before-production":
 if not DEBUG and (len(SECRET_KEY) < 50 or SECRET_KEY.startswith("REPLACE")):
     raise ImproperlyConfigured("Production DJANGO_SECRET_KEY must contain at least 50 characters.")
 
-ALLOWED_HOSTS = [value.strip() for value in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if value.strip()]
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+DEFAULT_ALLOWED_HOSTS = "" if RENDER_EXTERNAL_HOSTNAME else "localhost,127.0.0.1"
+ALLOWED_HOSTS = [value.strip() for value in os.getenv("DJANGO_ALLOWED_HOSTS", DEFAULT_ALLOWED_HOSTS).split(",") if value.strip()]
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",

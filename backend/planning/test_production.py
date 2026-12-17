@@ -14,6 +14,7 @@ class ProductionSettingsTests(SimpleTestCase):
             "DJANGO_ALLOWED_HOSTS": "api.hibi.example", "HIBI_FRONTEND_ORIGINS": "https://hibi.example",
         }
         env.update(changes)
+        env = {key: value for key, value in env.items() if value is not None}
         spec = importlib.util.spec_from_file_location('production_settings_test', Path(__file__).parents[1] / 'config/settings.py')
         module = importlib.util.module_from_spec(spec)
         with patch.dict(os.environ, env, clear=True), patch('dotenv.load_dotenv'):
@@ -35,6 +36,12 @@ class ProductionSettingsTests(SimpleTestCase):
                        dict(DATABASE_URL='postgresql://test:test@db.example.com/hibi?sslmode=disable')]:
             with self.subTest(change=list(change)), self.assertRaises(ImproperlyConfigured):
                 self.load(**change)
+
+    def test_render_hostname_works_with_or_without_an_explicit_host(self):
+        config = self.load(RENDER_EXTERNAL_HOSTNAME='hibi-api.onrender.com')
+        self.assertEqual(config.ALLOWED_HOSTS, ['api.hibi.example', 'hibi-api.onrender.com'])
+        config = self.load(DJANGO_ALLOWED_HOSTS=None, RENDER_EXTERNAL_HOSTNAME='hibi-api.onrender.com')
+        self.assertEqual(config.ALLOWED_HOSTS, ['hibi-api.onrender.com'])
 
     @override_settings(SECURE_SSL_REDIRECT=True, ALLOWED_HOSTS=['api.hibi.example'])
     def test_liveness_probe_accepts_internal_host_without_exposing_other_routes(self):

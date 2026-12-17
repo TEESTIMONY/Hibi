@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: hibi-api
+    runtime: python
+    rootDir: backend
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt && DJANGO_DEBUG=true python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && exec python serve.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_TRUST_PROXY_SSL
+        value: "true"
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: HIBI_FRONTEND_ORIGINS
+        value: https://hibi-dusky.vercel.app
+      - key: DATABASE_URL
+        sync: false
