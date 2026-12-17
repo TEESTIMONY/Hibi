@@ -5,9 +5,11 @@ from .notifications import NotificationConfigView, PushDeviceView, TestNotificat
 from .account_recovery import ResetRequestView, ResetConfirmView, SaveEmailView
 from .scheduling import SchedulePreviewView
 from .message_tasks import MessageTasksView
+from .ai_drafts import AIDraftView
 
 urlpatterns = [
     path("tasks/extract", MessageTasksView.as_view()),
+    path("tasks/draft", AIDraftView.as_view()),
     path("schedule/preview", SchedulePreviewView.as_view()),
     path("auth/password-reset/request", ResetRequestView.as_view()),
     path("auth/password-reset/confirm", ResetConfirmView.as_view()),

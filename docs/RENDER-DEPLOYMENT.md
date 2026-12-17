@@ -19,3 +19,4 @@ Vercel hosts the frontend, a free Render web service runs Django, and a free Sup
 - Render sleeps after 15 minutes of inactivity. The next request may take about a minute to wake the API. Supabase keeps the database separate from Render's temporary filesystem. See [Render's free-tier limits](https://render.com/docs/free) and [Supabase connection options](https://supabase.com/docs/guides/database/connecting-to-postgres).
 - Render Free blocks Gmail's SMTP ports. Password reset by email needs an HTTPS email provider integration. Background reminders need a separate scheduler. Those features are pending for this deployment.
 - Rule-based task extraction and schedule previews work without an OpenAI key.
+- To enable **Draft with AI** in Hibi Revamp, set `OPENROUTER_API_KEY` in Render's API service environment. The endpoint selects free models only. When drafting is unavailable, the frontend uses its built-in planner.
